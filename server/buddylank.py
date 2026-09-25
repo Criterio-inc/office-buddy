@@ -30,6 +30,7 @@ HAR = os.path.dirname(os.path.abspath(__file__))
 
 STANDARD = {
     "port": "",
+    "usb_serie": "",
     "wifi_host": "office-buddy.local",
     "wifi_port": 8740,
     "brevlada_port": 8739,
@@ -93,7 +94,27 @@ def logg(text):
     print(time.strftime("%H:%M:%S"), text, flush=True)
 
 
+def port_for_serie(serie):
+    """Porten vars USB-serienummer (kortets MAC) är serie, annars None.
+    Andra ESP32-kort vid datorn (t.ex. Xteink) lämnas i fred."""
+    try:
+        ut = subprocess.run(["ioreg", "-r", "-c", "IOUSBHostDevice", "-l", "-w0"],
+                            capture_output=True, text=True, timeout=5).stdout
+    except Exception:
+        return None
+    senaste = None
+    for rad in ut.splitlines():
+        if '"USB Serial Number"' in rad:
+            senaste = rad.split("=", 1)[1].strip().strip('"')
+        elif '"IOCalloutDevice"' in rad and "usbmodem" in rad:
+            if senaste and senaste.upper() == serie.upper():
+                return rad.split("=", 1)[1].strip().strip('"')
+    return None
+
+
 def hitta_port():
+    if INST["usb_serie"]:
+        return port_for_serie(INST["usb_serie"])
     portar = sorted(glob.glob("/dev/cu.usbmodem*"))
     return portar[0] if portar else None
 

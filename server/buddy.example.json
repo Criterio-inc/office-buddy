@@ -1,6 +1,8 @@
 {
   "_kommentar": "Kopiera till buddy.json och fyll i det du vill ha. Allt är valfritt; tomt betyder av.",
   "port": "",
+  "usb_serie": "",
+  "usb_serie_kommentar": "Kortets USB-serienummer (MAC, visas i ioreg). Då öppnas bara det kortets port och andra ESP32 vid datorn lämnas i fred.",
   "wifi_host": "office-buddy.local",
   "wifi_port": 8740,
   "wifi_kommentar": "Kortet nås över wifi när det inte sitter i datorn. Bygg firmwaren med verktyg/generera-secrets.sh först.",
